@@ -21,6 +21,6 @@ All materials and contributions within the Prometheus Reengineering repositories
 GPLv3 © Prometheus Reengineering
 
 [![Discord](https://img.shields.io/discord/1197794960985043034?logo=discord&style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-donate-FF5E5B?logo=ko-fi&style=for-the-badge&logoColor=white)]((https://ko-fi.com/prometheusreengineering))
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-donate-FF5E5B?logo=ko-fi&style=for-the-badge&logoColor=white)](https://ko-fi.com/prometheusreengineering)
 
 BTC: bc1qrzatqk74rd4rgmtxxfkah3mt4mwsq2m7er3r6e
