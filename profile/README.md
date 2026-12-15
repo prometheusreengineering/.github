@@ -16,9 +16,9 @@ Prometheus Reengineering provides knowledge and resources solely for educational
 We do not condone piracy or any form of illegal activity. Users are fully responsible for ensuring that their actions comply with local laws and regulations. Prometheus Reengineering disclaims any responsibility for misuse or misapplication of the information provided.
 
 ## License
-All materials and contributions within the Prometheus Reengineering repositories are distributed under the terms of the GNU General Public License v3.0 (GPLv3). This open-source license allows for the free use, modification, and distribution of our work, provided that derived works remain under the same license.
+Our projects are distributed under the terms of the GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later), unless a repository's own license says otherwise. This open-source license allows for the free use, modification, and distribution of our work, provided that derived works remain under the same license, including when they are offered to others over a network.
 
-GPLv3 © Prometheus Reengineering
+AGPL-3.0-or-later © Prometheus Reengineering
 
 [![Discord](https://img.shields.io/discord/1197794960985043034?logo=discord&style=for-the-badge&label=Discord&color=rgb(88%2C%20101%2C%20242)%20)](https://discord.gg/BFDWmPfmXg)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-donate-FF5E5B?logo=ko-fi&style=for-the-badge&logoColor=white)](https://ko-fi.com/prometheusreengineering)
