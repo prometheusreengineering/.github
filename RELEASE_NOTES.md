@@ -8,8 +8,8 @@ Every Prometheus Reengineering release uses this pattern. The notes live in the 
 - The tag is `v<major>.<minor>.<patch>`, following [Semantic Versioning](https://semver.org): a breaking change bumps
   the major, a new feature the minor, fixes alone the patch. What counts is what breaks for the people using the
   project, not how a commit is labelled.
-- The title is the project's name and the version, without the `v`: `Lunar patch 2.1.0`, `Prometheus loader 2.1.0`,
-  `minecraft-lib 1.1.2`, `Verity 1.3.0`.
+- The title is the repository's name as its README's heading writes it, then the version without the `v`:
+  `minecraft-lunar 2.1.0`, `prometheus-minecraft 2.1.0`, `Verity 1.3.0`. The release workflow sets it.
 
 ## Sections
 
