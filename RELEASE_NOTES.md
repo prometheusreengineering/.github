@@ -34,7 +34,12 @@ An opening line, then these sections, always in this order. Leave out any sectio
   period, followed by full sentences. Sub-bullets and a short code sample carry the detail.
 - Fixed says what the user saw, not what the code did: "**The logo in F5 is no longer black.**"
 - Only what is verified: what CI or a person checked. Anything untested goes in Limits.
-- No commit hashes, pull request lists, "full changelog" links, emoji or hype words.
+- Each bullet's own text (before its sub-bullets) ends with the pull requests behind it and the issues it closes, in
+  parentheses: `(#17, closes #5 and
+  #16)`, `(#9)`. GitHub links `#<n>` within the repository; another repository's is `owner/repo#<n>`. A change pushed
+  to the default branch without a pull request gets no link. Find them with `gh pr list --state merged` and the
+  pull requests' closing issues.
+- No commit hashes, "full changelog" links, emoji or hype words.
 - Short enough to read on one screen; a major release may run longer.
 
 ## Install, by kind of project
@@ -53,16 +58,16 @@ An opening line, then these sections, always in this order. Leave out any sectio
 
 ## Breaking changes
 
-- **<What breaks>.** <Why, and what to do instead.>
+- **<What breaks>.** <Why, and what to do instead.> (#<pull request>)
   - `<old>` → `<new>`
 
 ## New
 
-- **<Feature>.** <What it does and how to use it.>
+- **<Feature>.** <What it does and how to use it.> (#<pull request>, closes #<issue>)
 
 ## Fixed
 
-- **<What the user saw is fixed>.** <When it happened, if that helps.>
+- **<What the user saw is fixed>.** <When it happened, if that helps.> (#<pull request>, fixes #<issue>)
 
 ## Changed
 
