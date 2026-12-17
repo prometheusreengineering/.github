@@ -1,0 +1,120 @@
+# Guidelines
+
+What every Prometheus Reengineering repository has in common, so they stay consistent. A repository's own
+`CONTRIBUTING.md` and `CLAUDE.md` add what is specific to it. When one of them disagrees with this page, fix one of the
+two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
+
+## Every repository
+
+- **`README.md`**:
+  - The heading is the repository's name (`# minecraft-lunar`), followed by one sentence on what it does.
+  - Then its badges: downloads and Discord where they apply, then Unit tests, In game and Coverage, read from the
+    `badges` branch.
+- **`CONTRIBUTING.md`**: how to build and test, the commit style, and the AI policy (the `### AI` section, the same in
+  every repository).
+- **`CLAUDE.md`**: the project's layout and the non-obvious parts, for agents and people alike.
+- **`LICENSE`**: AGPL-3.0-or-later.
+- **`.github/release-notes/`**: one file per release (see [RELEASE_NOTES.md](RELEASE_NOTES.md)).
+
+## Java
+
+| What | Java |
+|---|---|
+| Code that runs in the game: patches, the loader, minecraft-lib, jsonproxy, `verity-api`, Verity's samples | Compiled with `--release 8` (`maven.compiler.release`) |
+| Building and testing Maven repositories, locally and in CI | Temurin 25 |
+| Verity itself (Gradle toolchain), and tools built against Java 21 jars (LunarFake, dawn-replay) | Temurin 21 |
+| Libraries' tests | Also on a Java 8 JVM (Surefire's `jvm`), as minecraft-lib does |
+| The game | Whatever runtime its launcher ships; Verity picks it |
+
+- Java 8 code uses no `var`, `List.of`, records or newer APIs; `--release 8` fails the build if it does.
+- The only exception is code loaded by name on a newer Java alone, in its own source set, as jsonproxy's `java11`
+  client.
+
+## Build
+
+- **Build tool:** Maven for every Java repository; Gradle (Kotlin DSL) for Verity only.
+- **Coordinates:**
+  - The groupId is `ing.prometheusreengineer.minecraft` (`ing.prometheusreengineer` for jsonproxy).
+  - Code goes under `ing.prometheusreengineer.minecraft.<project>`, so patches on one class path never clash.
+  - A patch's version is `<version>-<patch>`, such as `2.1.0-lunar`.
+- **Tests:** JUnit Jupiter 5.10.3, Surefire 3.2.5, JaCoCo 0.8.14. Bump these in every repository at once.
+- **Game libraries:** minecraft-lib, Mixin, Guava and ASM are `provided`: the game or the loader brings them.
+- **Web:**
+  - Node comes from `.node-version`; tests run on Vitest.
+  - Sites are Cloudflare Workers with static assets, deployed only by `release.yml` on a tag.
+
+## Patches
+
+- **No crash, ever:**
+  - The mixin config is `required: false` with `defaultRequire: 0`, so a moved target only skips its mixin.
+  - Anything found at runtime fails with a warning, never an exception into the game.
+- **Targets:** only unobfuscated classes, always with `remap = false`. When there is no such hook, find the class by its
+  structure at runtime instead of naming obfuscated classes.
+- **State on disk:** under `OS.getConfigFolder()` (overridden by `PROMETHEUS_FOLDER`), never relative to the working
+  directory.
+- **Logging:** minecraft-lib's `Log`, never `java.util.logging`, by its rules.
+- **Entry points:** none. The loader registers the mixin config and calls the `PrometheusPatch`, which must not touch
+  the client's classes.
+
+## CI
+
+- **What runs:**
+  - Unit tests on Linux and Windows.
+  - Patches and the loader start every supported Minecraft version in game with Verity
+    (`prometheusreengineering/verity@v1`).
+  - A daily scheduled run catches new versions and outside changes.
+  - A game that never ran counts as failed.
+- **Triggers:**
+  - The shared `on:` block and `paths-ignore` list.
+  - A push to `main` that a passing run already tested skips every job (`duplicates`).
+  - A new push to a pull request cancels its run in progress.
+- **Reports:**
+  - `pr-report.yml` posts the Tests, Games and Coverage check runs and one Discord embed per run to the CI channel.
+  - Runs on `main` push the badges to the orphan `badges` branch.
+  - A failing scheduled run keeps an issue open until it passes.
+- **Pull request comments:** none, except a site's preview link, posted once.
+- **Coverage:** unit tests and games are merged by source line. Each game is reported against the classes it ran.
+- **Shared files:** `coverage_report.py`, `pr_report.py`, `pr-report.yml`, `game_coverage.py` and the `on:` block are
+  the same in every repository that has them: change them everywhere at once. Each repository's `CLAUDE.md` lists which
+  it shares.
+- **Security:**
+  - Workflows default to `permissions: contents: read`; write access goes only to the job that needs it.
+  - Checkouts use `persist-credentials: false`.
+  - Pull requests need no account, token or secret, so forks run as is; the games use made-up accounts and local fake
+    servers.
+- **Actions:**
+  - `actions/*` go by major tag: `checkout@v7`, `setup-java@v6`, `setup-node@v7`, `upload-artifact@v7`,
+    `download-artifact@v8`, `cache@v4`, `github-script@v9`. Bump them in every repository together.
+  - Third-party actions are pinned to a commit.
+- **Downloads:** cache anything CI downloads from a server that sometimes fails it, such as the JaCoCo jars from Maven
+  Central.
+
+## Commits and pull requests
+
+- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), small and focused, one logical
+  step each.
+- **Pull requests:**
+  - Work goes on a branch and through a pull request.
+  - CI must pass before a merge.
+  - Never commit secrets, tokens or account files.
+- **AI:** allowed alongside human-written code, by someone who opens and discusses the pull request themselves and can
+  explain every line (each `CONTRIBUTING.md` has the full policy).
+
+## Releases
+
+- **Versions:** [Semantic Versioning](https://semver.org), by what breaks for the people using the project.
+- **How:**
+  - A `chore(release): v<version>` commit bumps the version (`pom.xml` or `package.json`) and adds the notes.
+  - Then push the tag `v<version>`.
+  - `release.yml` builds, tests and publishes.
+- **Release only a green `main`:** the loader downloads every patch's latest release on each launch, so a patch
+  release reaches every player at once.
+
+## Writing
+
+- **Plain words:**
+  - Docs, notes and UI text are written for the person using the project.
+  - Only verified claims.
+  - No hype words or emoji.
+- **Names:** use the repository names as their READMEs write them: minecraft-lunar, prometheus-minecraft, Verity.
+- **Privacy:** no account names, tokens or personal details in clips, screenshots, logs or test data.
