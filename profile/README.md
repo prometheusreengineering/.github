@@ -4,4 +4,4 @@
 
 <a href="https://discord.gg/BFDWmPfmXg"><img src="images/discord-strip.png" width="100%" alt="Discord: questions, help and news about the projects, in one place. Join the Discord"></a>
 
-<a href="https://prometheusreengineer.ing/#support"><img src="images/donate-strip.png" width="100%" alt="Donate: every contribution, no matter the size, keeps the fire burning. BTC bc1q6vk5dj48l4r5xhf0fmw9rlwxcw8u2xe6vdrgr9, ETH 0xeb74e8848dBB9e59778932D8e38DC52eEaCf9eAb, LTC ltc1q86x3jcrwseuhyt2m7z2krk5d88d2ww5ez60w00. Donate on Ko-fi"></a>
+<a href="https://prometheusreengineer.ing/#support"><img src="images/support-strip.png" width="100%" alt="Donate: every contribution, no matter the size, keeps the fire burning. Donate"></a>
