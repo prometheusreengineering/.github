@@ -17,3 +17,7 @@ Each file's header shows how to call it. To change one:
 1. Change it on a branch here.
 2. Try the change in a repository: point the `uses:` lines at the branch, and pass report.yml `ref: <branch>`.
 3. Release: a `v1.x.y` tag moves `v1`, which every repository uses. A change that breaks a caller is `v2`.
+
+## License
+
+AGPL-3.0-or-later © Prometheus Reengineering
