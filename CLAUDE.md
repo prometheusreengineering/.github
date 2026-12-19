@@ -1,9 +1,10 @@
 # CLAUDE.md
 
 Prometheus Reengineering's organization repository. GitHub gives a repository named `.github` two roles:
-`profile/README.md` is the organization's profile page, and community health files here (none yet) would be the defaults
-for repositories that lack their own. On top of that, it holds the org's rules and the CI every repository runs from
-here. Read [README.md](README.md) for what's where.
+`profile/README.md` is the organization's profile page, and its community health files are the defaults for repositories
+that lack their own: `CONTRIBUTING.md` shows in every repository without one, so its opening lines and its AI section
+stay general. On top of that, it holds the org's rules and the CI every repository runs from here. Read
+[README.md](README.md) for what's where.
 
 ## Layout
 
