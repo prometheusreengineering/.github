@@ -1,0 +1,20 @@
+name: Prometheus CI scripts
+description: >-
+  Puts the CI scripts every Prometheus repository shares (coverage_report.py, game_coverage.py, pr_report.py,
+  lcov_jacoco.py) in reach: sets PROMETHEUS_CI to their folder, for the steps after it.
+author: Prometheus Reengineering
+
+# The scripts stay plain files, called with each repository's own arguments:
+#   - uses: prometheusreengineering/.github/ci@v1
+#   - run: python3 -I "$PROMETHEUS_CI/coverage_report.py" ...
+# Only the standard library, so they run on any runner, Linux or Windows.
+
+runs:
+  using: composite
+  steps:
+    - name: Find the scripts
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      # A path Python on Windows reads too (D:/a/..., not /d/a/...).
+      run: echo "PROMETHEUS_CI=$(cygpath -m "$ACTION_PATH" 2>/dev/null || echo "$ACTION_PATH")" >> "$GITHUB_ENV"

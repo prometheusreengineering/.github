@@ -1,0 +1,59 @@
+name: Release
+
+# A pushed v<major>.<minor>.<patch> tag publishes a release, with .github/release-notes/<tag>.md, and moves the major
+# tag (v1) to it: every repository uses the ci and skip-duplicates actions and report.yml @v1, so this is when a change
+# reaches them all. Release only what a repository has already run at the branch (report.yml's `ref`).
+
+on:
+  push:
+    # Full versions only: the moving major tag this pushes must not release again.
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          args=(--title "$GITHUB_REF_NAME" --verify-tag)
+          notes=".github/release-notes/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then args+=(--notes-file "$notes"); else args+=(--generate-notes); fi
+          case "$GITHUB_REF_NAME" in *-*) args+=(--prerelease) ;; esac
+          # A fix for an older major (v1.4.1 after v2.0.0) must not become the latest release.
+          newest="$(git tag --list 'v*.*.*' | grep -v -- - | sort -V | tail -n 1)"
+          [ "$newest" = "$GITHUB_REF_NAME" ] || args+=(--latest=false)
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${args[@]}"
+      # Through the REST API: GitHub refuses a git push of a ref that brings in workflow files from the job's token
+      # ("without `workflows` permission"). If the API refuses too, the release still stands; move the tag by hand.
+      - name: Move the major tag
+        if: ${{ !contains(github.ref_name, '-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          major="${GITHUB_REF_NAME%%.*}"
+          refs="repos/$GITHUB_REPOSITORY/git/refs"
+          if gh api "$refs/tags/$major" --silent 2>/dev/null; then
+            ok=$(gh api -X PATCH "$refs/tags/$major" -f sha="$GITHUB_SHA" -F force=true --silent && echo yes || echo no)
+          else
+            ok=$(gh api -X POST "$refs" -f ref="refs/tags/$major" -f sha="$GITHUB_SHA" --silent && echo yes || echo no)
+          fi
+          if [ "$ok" = yes ]; then
+            echo "Moved $major to $GITHUB_REF_NAME."
+          else
+            echo "::warning::Couldn't move $major to $GITHUB_REF_NAME. Run: git fetch --tags && git tag -f $major $GITHUB_SHA && git push -f origin refs/tags/$major"
+          fi

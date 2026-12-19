@@ -1,0 +1,63 @@
+name: CI
+
+# Checks what every Prometheus repository runs from here: the scripts compile on the Pythons of both runners, and the
+# workflows and actions pass actionlint. Whether they report right shows in the repositories that use them; try a
+# change there with report.yml's `ref` and the ci action at this branch before releasing it.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: &unaffected
+      - "**.md"
+      - LICENSE
+      - profile/**
+  pull_request:
+    paths-ignore: *unaffected
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  scripts:
+    name: Scripts (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # The action, as a repository uses it, then every script through it.
+      - uses: ./ci
+      - name: Compile
+        shell: bash
+        run: |
+          for script in "$PROMETHEUS_CI"/*.py; do
+            python3 -I -m py_compile "$script" 2>/dev/null || python -I -m py_compile "$script"
+            echo "ok $(basename "$script")"
+          done
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: actionlint
+        # Pinned to a release, checked by its sha256.
+        env:
+          VERSION: "1.7.12"
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -fsSL --retry 3 -o actionlint.tar.gz \
+            "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  actionlint.tar.gz" | sha256sum -c -
+          tar -xzf actionlint.tar.gz actionlint
+          ./actionlint -color .github/workflows/*.yml
