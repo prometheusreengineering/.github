@@ -65,18 +65,39 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
   - A daily scheduled run catches new versions and outside changes.
   - A game that never ran counts as failed.
 - **Triggers:**
-  - The shared `on:` block and `paths-ignore` list.
-  - A push to `main` that a passing run already tested skips every job (`duplicates`).
+  - Pushes to `main`, pull requests, a daily schedule and manual runs. Pushes and pull requests ignore what no build
+    or test reads, with this `paths-ignore` list (plus anything a repository knows it doesn't read):
+    ```yaml
+    paths-ignore: &unaffected
+      # Nothing the build or the game run reads: docs, git and GitHub settings, and local development setup (IntelliJ,
+      # Nix, direnv). Not .gitattributes, which changes the checkout's line endings.
+      - "**.md"
+      - LICENSE
+      - "**/.gitignore"
+      - .github/ISSUE_TEMPLATE/**
+      - .idea/**
+      - .run/**
+      - flake.nix
+      - flake.lock
+      - .envrc
+    ```
+  - A push to `main` that a passing run already tested skips every job: the first job, `duplicates`, runs
+    `prometheusreengineering/.github/skip-duplicates@v1`.
   - A new push to a pull request cancels its run in progress.
 - **Reports:**
-  - `pr-report.yml` posts the Tests, Games and Coverage check runs and one Discord embed per run to the CI channel.
+  - `pr-report.yml` calls `prometheusreengineering/.github/.github/workflows/report.yml@v1`, which posts the Tests,
+    Games and Coverage check runs and one Discord embed per run to the CI channel.
   - Runs on `main` push the badges to the orphan `badges` branch.
   - A failing scheduled run keeps an issue open until it passes.
 - **Pull request comments:** none, except a site's preview link, posted once.
 - **Coverage:** unit tests and games are merged by source line. Each game is reported against the classes it ran.
-- **Shared files:** `coverage_report.py`, `pr_report.py`, `pr-report.yml`, `game_coverage.py` and the `on:` block are
-  the same in every repository that has them: change them everywhere at once. Each repository's `CLAUDE.md` lists which
-  it shares.
+- **Shared CI:** what every repository runs the same way lives in this repository, never copied:
+  - `ci/`: `coverage_report.py`, `game_coverage.py`, `pr_report.py` and `lcov_jacoco.py`. A workflow runs
+    `prometheusreengineering/.github/ci@v1`, then `python3 -I "$PROMETHEUS_CI/<script>.py" ...`.
+  - `skip-duplicates/` and `.github/workflows/report.yml`, above.
+  - Change them here, try the change in a repository at the branch, then release: a `v1.x.y` tag moves `v1`, which
+    every repository uses. A change that breaks a caller is `v2`.
+  - Only the `paths-ignore` list is still copied, since GitHub can't share triggers: this file holds it.
 - **Security:**
   - Workflows default to `permissions: contents: read`; write access goes only to the job that needs it.
   - Checkouts use `persist-credentials: false`.
@@ -86,6 +107,8 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
   - `actions/*` go by major tag: `checkout@v7`, `setup-java@v6`, `setup-node@v7`, `upload-artifact@v7`,
     `download-artifact@v8`, `cache@v4`, `github-script@v9`. Bump them in every repository together.
   - Third-party actions are pinned to a commit.
+  - Our own actions and reusable workflows go by major tag: `prometheusreengineering/verity@v1`,
+    `prometheusreengineering/.github/...@v1`.
 - **Downloads:** cache anything CI downloads from a server that sometimes fails it, such as the JaCoCo jars from Maven
   Central.
 
