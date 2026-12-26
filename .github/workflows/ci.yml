@@ -52,7 +52,7 @@ jobs:
         run: |
           python -I "$PROMETHEUS_CI/recording.py" fetch prometheusreengineering/minecraft-essential-data replay
           python -I "$PROMETHEUS_CI/recording.py" start replay --jar cm-replay.jar --ready 47801 \
-            -- replay/recording.jsonl --unanswered replay/unanswered.txt
+            -- replay/published.jsonl --unanswered replay/unanswered.txt
       - name: It still answers, and stops
         shell: bash
         run: |
