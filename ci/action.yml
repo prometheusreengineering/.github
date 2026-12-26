@@ -1,7 +1,7 @@
 name: Prometheus CI scripts
 description: >-
   Puts the CI scripts every Prometheus repository shares (coverage_report.py, game_coverage.py, pr_report.py,
-  lcov_jacoco.py, download_artifacts.py) in reach: sets PROMETHEUS_CI to their folder, for the steps after it.
+  lcov_jacoco.py, download_artifacts.py, recording.py) in reach: sets PROMETHEUS_CI to their folder, for the steps after it.
 author: Prometheus Reengineering
 
 # The scripts stay plain files, called with each repository's own arguments:
