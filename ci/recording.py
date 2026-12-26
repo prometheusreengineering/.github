@@ -139,14 +139,28 @@ def start(args):
     raise SystemExit("::error::The replay did not start")
 
 
+def alive(pid):
+    if WINDOWS:
+        listed = subprocess.run(["tasklist", "/NH", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout
+        return str(pid) in listed.split()
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+
+
 def stop(pid):
+    """Ends the replay and waits for it, so the files it writes are complete and its port is free."""
     if WINDOWS:
         subprocess.run(["taskkill", "/F", "/T", "/PID", str(pid)], capture_output=True)
-        return
-    try:
+    elif alive(pid):
         os.kill(pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
+    for _ in range(40):
+        if not alive(pid):
+            return
+        time.sleep(0.25)
+    print(f"::warning::The replay (process {pid}) didn't stop")
 
 
 def lines(path):
