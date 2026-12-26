@@ -42,6 +42,28 @@ jobs:
             python3 -I -m py_compile "$script" 2>/dev/null || python -I -m py_compile "$script"
             echo "ok $(basename "$script")"
           done
+      # recording.py with a published recording: the replay has to outlive the step that starts it.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Fetch and start a replay
+        shell: bash
+        run: |
+          python -I "$PROMETHEUS_CI/recording.py" fetch prometheusreengineering/minecraft-essential-data replay
+          python -I "$PROMETHEUS_CI/recording.py" start replay --jar cm-replay.jar --ready 47801 \
+            -- replay/recording.jsonl --unanswered replay/unanswered.txt
+      - name: It still answers, and stops
+        shell: bash
+        run: |
+          python -c "import socket; socket.create_connection(('127.0.0.1', 47801), 5)"
+          python -I "$PROMETHEUS_CI/recording.py" finish replay --unanswered replay/unanswered.txt
+          ! python -c "import socket; socket.create_connection(('127.0.0.1', 47801), 5)" 2> /dev/null
+      - name: A change that got through fails
+        shell: bash
+        run: |
+          echo "PUT /equipped" > replay/changes.txt
+          ! python -I "$PROMETHEUS_CI/recording.py" finish replay --unanswered replay/unanswered.txt --changes replay/changes.txt
 
   # The release check on commits whose answers are known: this branch's base (on main), a tag that isn't a version, and a
   # commit that no branch holds.

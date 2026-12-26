@@ -95,8 +95,8 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **Pull request comments:** none, except a site's preview link, posted once.
 - **Coverage:** unit tests and games are merged by source line. Each game is reported against the classes it ran.
 - **Shared CI:** what every repository runs the same way lives in this repository, never copied:
-  - `ci/`: `coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py` and
-    `download_artifacts.py`. A workflow runs `prometheusreengineering/.github/ci@v1`, then `python3 -I "$PROMETHEUS_CI/<script>.py" ...`.
+  - `ci/`: `coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py`,
+    `download_artifacts.py` and `recording.py`. A workflow runs `prometheusreengineering/.github/ci@v1`, then `python3 -I "$PROMETHEUS_CI/<script>.py" ...`.
   - `skip-duplicates/` and `.github/workflows/report.yml`, above, and `release-check/`, below.
   - Change them here, try the change in a repository at the branch, then release: a `v1.x.y` tag moves `v1`, which
     every repository uses. A change that breaks a caller is `v2`.
@@ -104,8 +104,14 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **Security:**
   - Workflows default to `permissions: contents: read`; write access goes only to the job that needs it.
   - Checkouts use `persist-credentials: false`.
-  - Pull requests need no account, token or secret, so forks run as is; the games use made-up accounts and local fake
-    servers.
+  - Pull requests need no account, token or secret, so forks run as is: the games replay a recorded session.
+- **Recorded sessions:** each patch's games run signed in, against what the client's real servers sent.
+  - A `minecraft-<client>-data` repository signs the plain client in with the test account a few times a day, on `main`
+    only, and publishes the session without the account's own data on its `snapshot` branch. Its login never goes in a
+    patch's repository.
+  - The patch's build job fetches that snapshot once and hands it to every game job, which replays it on loopback.
+  - `recording.py` does both ends, and opens an issue in the data repository when recording keeps failing.
+  - The data repository also keeps every cosmetic it has ever seen, so one the client stops listing isn't lost.
 - **Actions:**
   - `actions/*` go by major tag: `checkout@v7`, `setup-java@v6`, `setup-node@v7`, `upload-artifact@v7`,
     `download-artifact@v8`, `cache@v6`, `github-script@v9`. Bump them in every repository together.

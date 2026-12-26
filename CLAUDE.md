@@ -17,8 +17,8 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
 - Shared CI, used `@v1` by every repository (its callers are listed in each file's header):
   - `ci/action.yml`, a composite action that sets `PROMETHEUS_CI` to the `ci/` folder for the steps after it. On
     Windows it goes through `cygpath -m` (`D:/a/...`), since Python there can't read `/d/a/...`. The scripts
-    (`coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py`, `download_artifacts.py`) use only the
-    standard library and are run with `python3 -I`, with each repository's own arguments.
+    (`coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py`, `download_artifacts.py`, `recording.py`) use only
+    the standard library and are run with `python3 -I`, with each repository's own arguments.
   - `skip-duplicates/action.yml` wraps `fkirc/skip-duplicate-actions`, pinned to a commit, and renames its output to
     `skip`.
   - `release-check/action.yml`, the first step of every `release.yml`: asks the API whether the tag is a version and
@@ -35,6 +35,9 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
 - **A re-run keeps the first attempt's artifacts**, under the same names. `gh run download` unpacks both into one folder,
   so `report.yml` downloads with `download_artifacts.py`, which takes the newest of each name by its date (ids aren't in
   order). `actions/download-artifact` already does that.
+- **`recording.py` is both ends of a recorded session**: the data repositories publish with it and the patches replay with
+  it, so the snapshot's layout (flat, with a `manifest.json` holding `recordedAt` and `run`) is changed only here. On
+  Windows it starts the replay through WMI, since the runner ends every process a step started when the step ends.
 - **Releases move the major tag.** Callers use `@v1`, so a merge here reaches nobody until a `v1.x.y` tag is pushed.
   `release.yml` then publishes the release (notes from `.github/release-notes/<tag>.md`) and moves `v1` through the
   REST API, since a git push of that ref from the job's token is refused. Creating `v1` the first time was refused too
@@ -43,8 +46,8 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
   `ref: <branch>`, and check its run's checks, badges and Discord embed. A `workflow_run` workflow only runs from a
   repository's default branch, so the report side shows only after the caller's change is on its `main`.
 - **A change that breaks callers** (an input, an output, a script's arguments) is `v2`: callers move one at a time.
-- **This repository's own CI** (`ci.yml`) only compiles the scripts on Linux and Windows, through `./ci` as callers use
-  it, tries `./release-check` on tags it must accept and refuse, and runs actionlint (a pinned release, checked by its sha256). Whether the reports come out right is only seen in
+- **This repository's own CI** (`ci.yml`) compiles the scripts on Linux and Windows, through `./ci` as callers use
+  it, replays minecraft-essential-data's recording with `recording.py`, tries `./release-check` on tags it must accept and refuse, and runs actionlint (a pinned release, checked by its sha256). Whether the reports come out right is only seen in
   the repositories that use them.
 - Only the `paths-ignore` list can't be shared (GitHub has no way to share triggers): `GUIDELINES.md` holds the
   canonical list, which each repository copies.
