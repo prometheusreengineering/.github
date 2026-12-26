@@ -21,6 +21,8 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
     are run with `python3 -I`, with each repository's own arguments.
   - `skip-duplicates/action.yml` wraps `fkirc/skip-duplicate-actions`, pinned to a commit, and renames its output to
     `skip`.
+  - `release-check/action.yml`, the first step of every `release.yml`: asks the API whether the tag is a version and
+    its commit is on the default branch. This repository's own release runs it from its checkout (`./release-check`).
   - `.github/workflows/report.yml`, a reusable workflow (`workflow_call`) each repository calls from its
     `pr-report.yml` on `workflow_run`, with `secrets: inherit` for the org secret `DISCORD_CI_WEBHOOK`.
 
@@ -39,7 +41,7 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
   repository's default branch, so the report side shows only after the caller's change is on its `main`.
 - **A change that breaks callers** (an input, an output, a script's arguments) is `v2`: callers move one at a time.
 - **This repository's own CI** (`ci.yml`) only compiles the scripts on Linux and Windows, through `./ci` as callers use
-  it, and runs actionlint (a pinned release, checked by its sha256). Whether the reports come out right is only seen in
+  it, tries `./release-check` on tags it must accept and refuse, and runs actionlint (a pinned release, checked by its sha256). Whether the reports come out right is only seen in
   the repositories that use them.
 - Only the `paths-ignore` list can't be shared (GitHub has no way to share triggers): `GUIDELINES.md` holds the
   canonical list, which each repository copies.

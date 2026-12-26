@@ -1,7 +1,7 @@
 name: Release
 
 # A pushed v<major>.<minor>.<patch> tag publishes a release, with .github/release-notes/<tag>.md, and moves the major
-# tag (v1) to it: every repository uses the ci and skip-duplicates actions and report.yml @v1, so this is when a change
+# tag (v1) to it: every repository uses the ci, skip-duplicates and release-check actions and report.yml @v1, so this is when a change
 # reaches them all. Release only what a repository has already run at the branch (report.yml's `ref`).
 
 on:
@@ -22,10 +22,12 @@ jobs:
     permissions:
       contents: write
     steps:
+      # The tag must be v1.2.3 and on main. From this commit, so a change to the check applies to its own release.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: ./release-check
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

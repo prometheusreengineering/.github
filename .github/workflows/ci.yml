@@ -43,6 +43,48 @@ jobs:
             echo "ok $(basename "$script")"
           done
 
+  # The release check on commits whose answers are known: this branch's base (on main), a tag that isn't a version, and a
+  # commit that no branch holds.
+  release-check:
+    name: Release check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Find a commit on main
+        id: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" >> "$GITHUB_OUTPUT"
+      - name: A version on main passes
+        uses: ./release-check
+        with:
+          tag: v1.2.3
+          sha: ${{ steps.main.outputs.sha }}
+      - name: A tag that isn't a version fails
+        id: name
+        continue-on-error: true
+        uses: ./release-check
+        with:
+          tag: v1.2.x
+          sha: ${{ steps.main.outputs.sha }}
+      # On a pull request github.sha is its test merge, which is never on main.
+      - name: A commit off main fails
+        id: branch
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        uses: ./release-check
+        with:
+          tag: v1.2.3
+      - name: Both were refused
+        env:
+          NAME: ${{ steps.name.outcome }}
+          BRANCH: ${{ steps.branch.outcome }}
+        run: |
+          echo "A tag that isn't a version: $NAME; a commit off main: $BRANCH"
+          [ "$NAME" = failure ] && [ "$BRANCH" != success ]
+
   actionlint:
     name: actionlint
     runs-on: ubuntu-latest

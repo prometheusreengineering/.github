@@ -10,6 +10,7 @@ repository shares.
 |:-----|:----------|:-------------|
 | [`ci/`](ci) | `uses: prometheusreengineering/.github/ci@v1` | Sets `PROMETHEUS_CI` to the scripts' folder: `coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py`. |
 | [`skip-duplicates/`](skip-duplicates) | `uses: prometheusreengineering/.github/skip-duplicates@v1` | Skips a push to `main` that a passing run already tested. |
+| [`release-check/`](release-check) | `uses: prometheusreengineering/.github/release-check@v1` | Fails a release whose tag isn't a version, or whose commit isn't on the default branch. |
 | [`report.yml`](.github/workflows/report.yml) | `uses: prometheusreengineering/.github/.github/workflows/report.yml@v1` | Turns a test run into the Tests, Games and Coverage checks, badges, the daily-run issue and a Discord embed. |
 
 Each file's header shows how to call it. To change one:
