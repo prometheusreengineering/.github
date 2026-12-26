@@ -21,14 +21,15 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 | What | Java |
 |---|---|
 | Code that runs in the game: patches, the loader, minecraft-lib, jsonproxy, `verity-api`, Verity's samples | Compiled with `--release 8` (`maven.compiler.release`) |
-| Building and testing Maven repositories, locally and in CI | Temurin 25 |
-| Verity itself (Gradle toolchain), and tools built against Java 21 jars (LunarFake, dawn-replay) | Temurin 21 |
-| Libraries' tests | Also on a Java 8 JVM (Surefire's `jvm`), as minecraft-lib does |
+| Building and testing, locally and in CI | Temurin 25 |
+| Everything else: Verity itself, the tools only our CI runs (fake servers, replays), and tests | Compiled for 25 |
+| Tests of the libraries, and of anything else the oldest games run outside a game test | Compiled for 8, and also run on a Java 8 JVM (Surefire's `jvm`), as minecraft-lib does |
+| minecraft-badlion | Temurin 21, the Java its client ships with |
 | The game | Whatever runtime its launcher ships; Verity picks it |
 
 - Java 8 code uses no `var`, `List.of`, records or newer APIs; `--release 8` fails the build if it does.
-- The only exception is code loaded by name on a newer Java alone, in its own source set, as jsonproxy's `java11`
-  client.
+- The only exception is a class that only a newer Java loads, compiled on its own: jsonproxy's `java11` client, and the
+  resolver in minecraft-dawn's test agent (Java 18).
 
 ## Build
 
@@ -61,11 +62,13 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **What runs:**
   - Unit tests on Linux and Windows.
   - Patches and the loader start every supported Minecraft version in game with Verity
-    (`prometheusreengineering/verity@v1`).
-  - A daily scheduled run catches new versions and outside changes.
+    (`prometheusreengineering/verity@v2`).
+  - A daily scheduled run catches new versions and outside changes, in the repositories that test against something
+    others release: the patches, the loader, Verity and assetviewer. The libraries, minecraft-badlion and the website
+    have nothing that changes without a commit, so they have none.
   - A game that never ran counts as failed.
 - **Triggers:**
-  - Pushes to `main`, pull requests, a daily schedule and manual runs. Pushes and pull requests ignore what no build
+  - Pushes to the default branch, pull requests, manual runs, and the daily schedule where there is one. Pushes and pull requests ignore what no build
     or test reads, with this `paths-ignore` list (plus anything a repository knows it doesn't read):
     ```yaml
     paths-ignore: &unaffected
@@ -94,7 +97,7 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **Shared CI:** what every repository runs the same way lives in this repository, never copied:
   - `ci/`: `coverage_report.py`, `game_coverage.py`, `pr_report.py` and `lcov_jacoco.py`. A workflow runs
     `prometheusreengineering/.github/ci@v1`, then `python3 -I "$PROMETHEUS_CI/<script>.py" ...`.
-  - `skip-duplicates/` and `.github/workflows/report.yml`, above.
+  - `skip-duplicates/` and `.github/workflows/report.yml`, above, and `release-check/`, below.
   - Change them here, try the change in a repository at the branch, then release: a `v1.x.y` tag moves `v1`, which
     every repository uses. A change that breaks a caller is `v2`.
   - Only the `paths-ignore` list is still copied, since GitHub can't share triggers: this file holds it.
@@ -105,9 +108,9 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
     servers.
 - **Actions:**
   - `actions/*` go by major tag: `checkout@v7`, `setup-java@v6`, `setup-node@v7`, `upload-artifact@v7`,
-    `download-artifact@v8`, `cache@v4`, `github-script@v9`. Bump them in every repository together.
+    `download-artifact@v8`, `cache@v6`, `github-script@v9`. Bump them in every repository together.
   - Third-party actions are pinned to a commit.
-  - Our own actions and reusable workflows go by major tag: `prometheusreengineering/verity@v1`,
+  - Our own actions and reusable workflows go by major tag: `prometheusreengineering/verity@v2`,
     `prometheusreengineering/.github/...@v1`.
 - **Downloads:** cache anything CI downloads from a server that sometimes fails it, such as the JaCoCo jars from Maven
   Central.
@@ -129,7 +132,8 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **How:**
   - A `chore(release): v<version>` commit bumps the version (`pom.xml` or `package.json`) and adds the notes.
   - Then push the tag `v<version>`.
-  - `release.yml` builds, tests and publishes.
+  - `release.yml` starts with `prometheusreengineering/.github/release-check@v1`, which refuses a tag that isn't on the
+    default branch, then builds, tests and publishes.
 - **Release only a green `main`:** the loader downloads every patch's latest release on each launch, so a patch
   release reaches every player at once.
 
