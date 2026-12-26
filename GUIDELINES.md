@@ -8,7 +8,7 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 - **`README.md`**:
   - The heading is the repository's name (`# minecraft-lunar`), followed by one sentence on what it does.
-  - Then its badges: downloads and Discord where they apply, then Unit tests, In game and Coverage, read from the
+  - Then its badges: downloads and Discord where they apply, then Unit tests, Verity and Coverage, read from the
     `badges` branch.
 - **`CONTRIBUTING.md`**: how to build and test, the commit style, and the AI policy (the `### AI` section, the same in
   every repository).
@@ -28,8 +28,10 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 | The game | Whatever runtime its launcher ships; Verity picks it |
 
 - Java 8 code uses no `var`, `List.of`, records or newer APIs; `--release 8` fails the build if it does.
-- The only exception is a class that only a newer Java loads, compiled on its own: jsonproxy's `java11` client, and the
-  resolver in minecraft-dawn's test agent (Java 18).
+- minecraft-labyclient compiles with source and target 8 instead: `--release 8` hides the `java.lang.Record` LabyMod's
+  records need. So check there that a Java class or method you use exists in Java 8.
+- The only exceptions are classes that only a newer Java loads, compiled on their own: jsonproxy's `java11` client,
+  minecraft-dawn-data's `replay-agent` and minecraft-labyclient-data's `redirect`.
 
 ## Build
 
