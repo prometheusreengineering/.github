@@ -1,0 +1,43 @@
+name: Check the release tag
+description: >-
+  Fails a release whose tag isn't v<major>.<minor>.<patch> (with an optional -suffix), or whose commit isn't on the
+  default branch: a release reaches everyone at once, so it's only made from code that was merged and tested.
+author: Prometheus Reengineering
+
+# The release job's first step, before the checkout (it asks the API, so it needs no checkout):
+#   - uses: prometheusreengineering/.github/release-check@v1
+# In a workflow with several jobs, on the job every other one needs. The job needs `contents: read`, which
+# `contents: write` includes.
+
+inputs:
+  tag:
+    description: The tag to check. Only to try this action outside a release.
+    default: ${{ github.ref_name }}
+  sha:
+    description: The commit the tag points at. Only to try this action outside a release.
+    default: ${{ github.sha }}
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ inputs.tag }}
+        SHA: ${{ inputs.sha }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      run: |
+        # The trigger's pattern is a glob: it also matches a tag like v1.2.x.
+        if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          echo "::error::$TAG is not a release tag (v1.2.3): not releasing."
+          exit 1
+        fi
+        # How the default branch compares to the tagged commit: ahead of it or identical when it holds the commit.
+        status="$(gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...$DEFAULT_BRANCH" --jq .status)"
+        case "$status" in
+          ahead | identical) echo "$TAG ($SHA) is on $DEFAULT_BRANCH." ;;
+          *)
+            echo "::error::$TAG points at $SHA, which is not on $DEFAULT_BRANCH ($status): not releasing."
+            exit 1
+            ;;
+        esac

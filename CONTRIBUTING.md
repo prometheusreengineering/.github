@@ -11,7 +11,8 @@ the lines above and the [AI](#ai) policy apply; the rest is about this repositor
 
 This repository holds what every Prometheus Reengineering repository shares: the [guidelines](GUIDELINES.md), the
 [release notes pattern](RELEASE_NOTES.md), the organization's [profile](profile/README.md), and the CI they all run from
-here (the `ci` and `skip-duplicates` actions, and the `report.yml` reusable workflow; see the [README](README.md)).
+here (the `ci`, `skip-duplicates` and `release-check` actions, and the `report.yml` reusable workflow; see the
+[README](README.md)).
 [CLAUDE.md](CLAUDE.md) has the details and the non-obvious parts.
 
 A change to `GUIDELINES.md` changes the rules for every repository, so it also needs each repository brought in line
@@ -20,7 +21,8 @@ with it.
 ### Testing
 
 CI (`.github/workflows/ci.yml`) compiles the scripts on Linux and Windows through the `ci` action, as the repositories
-use it, and runs [actionlint](https://github.com/rhysd/actionlint) on the workflows. Locally:
+use it, tries the release check on tags it must accept and refuse, and runs
+[actionlint](https://github.com/rhysd/actionlint) on the workflows. Locally:
 
 ```sh
 python3 -I -m py_compile ci/*.py
