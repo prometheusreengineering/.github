@@ -13,7 +13,7 @@ In a patch's workflow:
 
 In a data repository's record workflow:
 
-  recording.py remember <catalog.json> <cosmetics.json>
+  recording.py remember <catalog.json> <cosmetics.json> [--gone <gone.json>]
   recording.py publish <dir>
   recording.py alert --result <success|failure> [--title <title>] --body <file>
 
@@ -30,6 +30,7 @@ player's change would have reached the client's servers.
 
 remember merges a catalog, a JSON object of cosmetics by id, into the repository's list of every cosmetic the client has
 ever had, and commits that to the default branch: one the client stops listing stays, and the patch still has it.
+With --gone, those are also written to a file of their own, for a patch that only needs them and not the whole list.
 
 publish pushes <dir> as the snapshot branch's only commit. alert opens an issue when a second recording in a row
 failed, with <file> as its text after the link to the run, and closes it at the next success. All three need GH_TOKEN.
@@ -194,6 +195,13 @@ def merge(known, catalog):
     return {**known, **catalog}, " and ".join(said), new
 
 
+def write(path, cosmetics):
+    """One line each, so a commit shows which cosmetics changed."""
+    rows = ",\n".join(f"{json.dumps(i)}: {json.dumps(cosmetics[i], ensure_ascii=False, sort_keys=True)}"
+                      for i in sorted(cosmetics))
+    path.write_text("{\n" + rows + "\n}\n", encoding="utf-8", newline="\n")
+
+
 def remember(args):
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
@@ -203,14 +211,18 @@ def remember(args):
     git(".", "checkout", "-q", "-B", branch, f"origin/{branch}")
     known = json.loads(args.list.read_text(encoding="utf-8")) if args.list.exists() else {}
     merged, said, new = merge(known, catalog)
-    if not said:
-        print(f"No new cosmetics; {len(known)} known, {len(known.keys() - catalog.keys())} no longer listed.")
+    gone = known.keys() - catalog.keys()
+    write(args.list, merged)
+    files = [str(args.list)]
+    if args.gone:
+        write(args.gone, {i: known[i] for i in gone})
+        files.append(str(args.gone))
+    git(".", "add", *files)
+    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
+        print(f"No new cosmetics; {len(known)} known, {len(gone)} no longer listed.")
         return
-    # One line each, so a commit shows which cosmetics changed.
-    rows = ",\n".join(f"{json.dumps(i)}: {json.dumps(merged[i], ensure_ascii=False, sort_keys=True)}" for i in sorted(merged))
-    args.list.write_text("{\n" + rows + "\n}\n", encoding="utf-8", newline="\n")
+    said = said or f"{len(gone)} no longer listed"
     summary(f"### Cosmetics: {said}\n```\n" + "\n".join(new) + "\n```")
-    git(".", "add", str(args.list))
     git(".", "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}", "commit", "-q", "-m", f"cosmetics: {said}")
     git(".", "push", "-q", f"https://x-access-token:{token}@github.com/{repo}.git", f"HEAD:{branch}")
 
@@ -277,6 +289,7 @@ def main():
     p = commands.add_parser("remember")
     p.add_argument("catalog", type=pathlib.Path)
     p.add_argument("list", type=pathlib.Path)
+    p.add_argument("--gone", type=pathlib.Path)
     p = commands.add_parser("publish")
     p.add_argument("dir", type=pathlib.Path)
     p = commands.add_parser("alert")
