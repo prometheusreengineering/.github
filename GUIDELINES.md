@@ -95,8 +95,8 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 - **Pull request comments:** none, except a site's preview link, posted once.
 - **Coverage:** unit tests and games are merged by source line. Each game is reported against the classes it ran.
 - **Shared CI:** what every repository runs the same way lives in this repository, never copied:
-  - `ci/`: `coverage_report.py`, `game_coverage.py`, `pr_report.py` and `lcov_jacoco.py`. A workflow runs
-    `prometheusreengineering/.github/ci@v1`, then `python3 -I "$PROMETHEUS_CI/<script>.py" ...`.
+  - `ci/`: `coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py` and
+    `download_artifacts.py`. A workflow runs `prometheusreengineering/.github/ci@v1`, then `python3 -I "$PROMETHEUS_CI/<script>.py" ...`.
   - `skip-duplicates/` and `.github/workflows/report.yml`, above, and `release-check/`, below.
   - Change them here, try the change in a repository at the branch, then release: a `v1.x.y` tag moves `v1`, which
     every repository uses. A change that breaks a caller is `v2`.

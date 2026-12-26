@@ -17,8 +17,8 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
 - Shared CI, used `@v1` by every repository (its callers are listed in each file's header):
   - `ci/action.yml`, a composite action that sets `PROMETHEUS_CI` to the `ci/` folder for the steps after it. On
     Windows it goes through `cygpath -m` (`D:/a/...`), since Python there can't read `/d/a/...`. The scripts
-    (`coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py`) use only the standard library and
-    are run with `python3 -I`, with each repository's own arguments.
+    (`coverage_report.py`, `game_coverage.py`, `pr_report.py`, `lcov_jacoco.py`, `download_artifacts.py`) use only the
+    standard library and are run with `python3 -I`, with each repository's own arguments.
   - `skip-duplicates/action.yml` wraps `fkirc/skip-duplicate-actions`, pinned to a commit, and renames its output to
     `skip`.
   - `release-check/action.yml`, the first step of every `release.yml`: asks the API whether the tag is a version and
@@ -32,6 +32,9 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
   fork's pull request, so it sparse-checks out only this repository's `ci/`, at its `ref` input (default `v1`), into
   `.prometheus-ci`, and reads the test run's artifacts. Keep it that way: no checkout of the caller, and no executing
   anything from its artifacts.
+- **A re-run keeps the first attempt's artifacts**, under the same names. `gh run download` unpacks both into one folder,
+  so `report.yml` downloads with `download_artifacts.py`, which takes the newest of each name by its date (ids aren't in
+  order). `actions/download-artifact` already does that.
 - **Releases move the major tag.** Callers use `@v1`, so a merge here reaches nobody until a `v1.x.y` tag is pushed.
   `release.yml` then publishes the release (notes from `.github/release-notes/<tag>.md`) and moves `v1` through the
   REST API, since a git push of that ref from the job's token is refused. Creating `v1` the first time was refused too

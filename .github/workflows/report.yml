@@ -80,8 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --dir artifacts \
-            --pattern "Event File" --pattern "unit-*" --pattern "games-*" --pattern coverage-summary || true
+          python3 -I "$SCRIPTS/download_artifacts.py" "$RUN_ID" artifacts "Event File" "unit-*" "games-*" coverage-summary || true
           # A merge its pull request already tested skips every job: nothing to report.
           if [ -f "artifacts/Event File/event.json" ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
       # The last default-branch run with a coverage summary, for the change in the Coverage check's title.
@@ -94,7 +93,7 @@ jobs:
           for id in $(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$WORKFLOW" --branch "$BRANCH" --status success \
                         --limit 30 --json databaseId,event -q '.[] | select(.event == "push" or .event == "schedule") | .databaseId'); do
             [ "$id" = "$RUN_ID" ] && continue
-            if gh run download "$id" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir baseline 2>/dev/null; then
+            if python3 -I "$SCRIPTS/download_artifacts.py" "$id" baseline coverage-summary; then
               echo "Baseline: run $id"
               break
             fi
@@ -117,7 +116,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 -I "$SCRIPTS/pr_report.py" checks --sha "$SHA" --details "$RUN_URL" \
-            --coverage artifacts/coverage-summary --baseline baseline/coverage.json --games artifacts
+            --coverage artifacts/coverage-summary --baseline baseline/coverage-summary/coverage.json --games artifacts
       - name: Daily run issue
         if: ${{ github.event.workflow_run.event == 'schedule' }}
         env:
@@ -136,7 +135,7 @@ jobs:
         run: |
           python3 -I "$SCRIPTS/pr_report.py" discord --workflow "$WORKFLOW" --conclusion "$CONCLUSION" \
             --event "$EVENT" --branch "$BRANCH" --sha "$SHA" --message "$MESSAGE" --details "$RUN_URL" --run-id "$RUN_ID" \
-            --results artifacts --coverage artifacts/coverage-summary --baseline baseline/coverage.json
+            --results artifacts --coverage artifacts/coverage-summary --baseline baseline/coverage-summary/coverage.json
 
   # The only job that writes to the repository: the badges' JSON, on a branch that holds nothing else.
   badge:
@@ -162,15 +161,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          if ! gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name coverage-summary --dir summary; then
+          if ! python3 -I "$SCRIPTS/download_artifacts.py" "$RUN_ID" summary coverage-summary; then
             echo "No coverage in this run (skipped as already tested): the badges stay"
             exit 0
           fi
-          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --dir results --pattern "unit-*" --pattern "games-*" || true
+          python3 -I "$SCRIPTS/download_artifacts.py" "$RUN_ID" results "unit-*" "games-*" || true
           python3 -I "$SCRIPTS/pr_report.py" status-badges --results results --games-label "$WORKFLOW" --out badges
           for name in unit-tests games; do
             if [ -f "badges/$name.json" ]; then
               python3 -I "$SCRIPTS/pr_report.py" badge --file "badges/$name.json" --path "$name.json"
             fi
           done
-          python3 -I "$SCRIPTS/pr_report.py" badge --file summary/badge.json
+          python3 -I "$SCRIPTS/pr_report.py" badge --file summary/coverage-summary/badge.json
