@@ -40,7 +40,7 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
   - The groupId is `ing.prometheusreengineer.minecraft` (`ing.prometheusreengineer` for jsonproxy).
   - Code goes under `ing.prometheusreengineer.minecraft.<project>`, so patches on one class path never clash.
   - A patch's version is `<version>-<patch>`, such as `2.1.0-lunar`.
-- **Tests:** JUnit Jupiter 5.10.3, Surefire 3.2.5, JaCoCo 0.8.14. Bump these in every repository at once.
+- **Tests:** JUnit Jupiter 5.14.4, Surefire 3.5.2, JaCoCo 0.8.14. Bump these in every repository at once.
 - **Game libraries:** minecraft-lib, Mixin, Guava and ASM are `provided`: the game or the loader brings them.
 - **Web:**
   - Node comes from `.node-version`; tests run on Vitest.
