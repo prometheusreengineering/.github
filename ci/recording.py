@@ -13,6 +13,7 @@ In a patch's workflow:
 
 In a data repository's record workflow:
 
+  recording.py remember <catalog.json> <cosmetics.json>
   recording.py publish <dir>
   recording.py alert --result <success|failure> [--title <title>] --body <file>
 
@@ -27,8 +28,11 @@ finish stops the replay and lists in the job summary what the recording couldn't
 file where the replay writes the requests the patch should have answered itself (an equip, an emote), has any: a
 player's change would have reached the client's servers.
 
+remember merges a catalog, a JSON object of cosmetics by id, into the repository's list of every cosmetic the client has
+ever had, and commits that to the default branch: one the client stops listing stays, and the patch still has it.
+
 publish pushes <dir> as the snapshot branch's only commit. alert opens an issue when a second recording in a row
-failed, with <file> as its text after the link to the run, and closes it at the next success. Both need GH_TOKEN.
+failed, with <file> as its text after the link to the run, and closes it at the next success. All three need GH_TOKEN.
 
 Standard library only, on Linux and Windows.
 """
@@ -166,6 +170,37 @@ def git(folder, *args):
     subprocess.run(["git", "-C", str(folder), *args], check=True)
 
 
+def merge(known, catalog):
+    """known with catalog's cosmetics added or updated, and what changed, in words."""
+    if not catalog or not all(isinstance(entry, dict) for entry in catalog.values()):
+        raise SystemExit("::error::The catalog is empty or isn't an object of cosmetics by id")
+    new = sorted(catalog.keys() - known.keys())
+    changed = sorted(i for i in catalog.keys() & known.keys() if catalog[i] != known[i])
+    said = [f"{verb} {len(ids)}" for verb, ids in (("add", new), ("update", changed)) if ids]
+    return {**known, **catalog}, " and ".join(said), new
+
+
+def remember(args):
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+    repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
+    # On top of the branch as it is now: a commit may have landed during the run.
+    branch = os.environ.get("GITHUB_REF_NAME", "main")
+    git(".", "fetch", "-q", "origin", branch)
+    git(".", "checkout", "-q", "-B", branch, f"origin/{branch}")
+    known = json.loads(args.list.read_text(encoding="utf-8")) if args.list.exists() else {}
+    merged, said, new = merge(known, catalog)
+    if not said:
+        print(f"No new cosmetics; {len(known)} known, {len(known.keys() - catalog.keys())} no longer listed.")
+        return
+    # One line each, so a commit shows which cosmetics changed.
+    rows = ",\n".join(f"{json.dumps(i)}: {json.dumps(merged[i], ensure_ascii=False, sort_keys=True)}" for i in sorted(merged))
+    args.list.write_text("{\n" + rows + "\n}\n", encoding="utf-8", newline="\n")
+    summary(f"### Cosmetics: {said}\n```\n" + "\n".join(new) + "\n```")
+    git(".", "add", str(args.list))
+    git(".", "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}", "commit", "-q", "-m", f"cosmetics: {said}")
+    git(".", "push", "-q", f"https://x-access-token:{token}@github.com/{repo}.git", f"HEAD:{branch}")
+
+
 def publish(args):
     json.loads((args.dir / "manifest.json").read_text(encoding="utf-8"))["recordedAt"]
     repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"]
@@ -225,6 +260,9 @@ def main():
     p.add_argument("dir", type=pathlib.Path)
     p.add_argument("--unanswered", type=pathlib.Path, required=True)
     p.add_argument("--changes", type=pathlib.Path)
+    p = commands.add_parser("remember")
+    p.add_argument("catalog", type=pathlib.Path)
+    p.add_argument("list", type=pathlib.Path)
     p = commands.add_parser("publish")
     p.add_argument("dir", type=pathlib.Path)
     p = commands.add_parser("alert")
