@@ -65,6 +65,31 @@ jobs:
           echo "PUT /equipped" > replay/changes.txt
           ! python -I "$PROMETHEUS_CI/recording.py" finish replay --unanswered replay/unanswered.txt --changes replay/changes.txt
 
+  # Every badge the READMEs show from here, as badges.yml makes them, without publishing any.
+  badges:
+    name: Badges
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Ask GitHub
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 -I ci/org_badges.py badges
+      - name: Draw
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix ci/badges
+          node ci/badges/render.js badges
+      - name: Each is an SVG
+        run: |
+          find badges -name '*.json' | while IFS= read -r json; do
+            python3 -I -c 'import sys, xml.etree.ElementTree as ET; assert ET.parse(sys.argv[1]).getroot().tag.endswith("}svg")' "${json%.json}.svg"
+          done
+
   # The release check on commits whose answers are known: this branch's base (on main), a tag that isn't a version, and a
   # commit that no branch holds.
   release-check:
