@@ -47,7 +47,7 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
   repository's default branch, so the report side shows only after the caller's change is on its `main`.
 - **A change that breaks callers** (an input, an output, a script's arguments) is `v2`: callers move one at a time.
 - **This repository's own CI** (`ci.yml`) compiles the scripts on Linux and Windows, through `./ci` as callers use
-  it, replays minecraft-essential-data's recording with `recording.py`, tries `./release-check` on tags it must accept and refuse, and runs actionlint (a pinned release, checked by its sha256). Whether the reports come out right is only seen in
+  it, replays essential-data's recording with `recording.py`, tries `./release-check` on tags it must accept and refuse, and runs actionlint (a pinned release, checked by its sha256). Whether the reports come out right is only seen in
   the repositories that use them.
 - Only the `paths-ignore` list can't be shared (GitHub has no way to share triggers): `GUIDELINES.md` holds the
   canonical list, which each repository copies.
