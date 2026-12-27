@@ -6,7 +6,8 @@ name: Report
 #   - Coverage: unit, game and combined totals, the change from the default branch's last run, and the pull
 #     request's changed lines left uncovered, annotated in its Files tab. Report only: it never fails.
 # On scheduled runs it keeps an issue open while the run fails (pr_report.py issue), and runs on the default branch
-# update the badges on the badges branch: unit tests, games (if any) and coverage. Every run, whatever its result, is
+# update the badges on the badges branch: unit tests, games (if any) and coverage, each as JSON (a shields.io endpoint)
+# and as the SVG the README shows, drawn here (ci/badges). Every run, whatever its result, is
 # one embed in Discord's CI channel (pr_report.py discord).
 #
 # Each repository calls it from its own pr-report.yml, on workflow_run, so pull requests from forks get their checks
@@ -137,7 +138,7 @@ jobs:
             --event "$EVENT" --branch "$BRANCH" --sha "$SHA" --message "$MESSAGE" --details "$RUN_URL" --run-id "$RUN_ID" \
             --results artifacts --coverage artifacts/coverage-summary --baseline baseline/coverage-summary/coverage.json
 
-  # The only job that writes to the repository: the badges' JSON, on a branch that holds nothing else.
+  # The only job that writes to the repository: the badges, on a branch that holds nothing else.
   badge:
     name: Badges
     if: >-
@@ -157,6 +158,7 @@ jobs:
           sparse-checkout: ci
           persist-credentials: false
       - name: Update the badges
+        id: badges
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -173,3 +175,23 @@ jobs:
             fi
           done
           python3 -I "$SCRIPTS/pr_report.py" badge --file summary/coverage-summary/badge.json
+          cp summary/coverage-summary/badge.json badges/coverage.json
+          echo "found=true" >> "$GITHUB_OUTPUT"
+      # After the JSON, so a failed npm download leaves only the drawings out of date. No token here: npm needs none.
+      - uses: actions/setup-node@v7
+        if: steps.badges.outputs.found == 'true'
+        with:
+          node-version: "24"
+      - name: Draw them
+        if: steps.badges.outputs.found == 'true'
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund --prefix "$SCRIPTS/badges"
+          node "$SCRIPTS/badges/render.js" badges
+      - name: Update the drawings
+        if: steps.badges.outputs.found == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          for file in badges/*.svg; do
+            python3 -I "$SCRIPTS/pr_report.py" badge --file "$file" --path "${file##*/}"
+          done
