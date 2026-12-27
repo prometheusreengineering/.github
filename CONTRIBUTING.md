@@ -40,7 +40,8 @@ Whether the reports come out right only shows in a repository that uses them. Tr
 ### Rules
 
 - **The scripts use only Python's standard library**, and run on the Python of both runners (Linux and Windows), called
-  with `python3 -I`.
+  with `python3 -I`. The one exception is `ci/badges/`, which draws the badges with Node and shields.io's `badge-maker`,
+  installed from its lockfile.
 - **`report.yml` never checks out or runs the calling repository's code.** It has write permissions and secrets, on
   runs that can come from a fork's pull request: it reads only that run's artifacts and this repository's `ci/`.
 - **Workflows read by default** (`permissions: contents: read`), give write access only to the job that needs it, and
