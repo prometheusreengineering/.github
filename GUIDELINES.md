@@ -7,7 +7,8 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 ## Every repository
 
 - **`README.md`**:
-  - The heading is the repository's name (`# minecraft-lunar`), followed by one sentence on what it does.
+  - The heading is the repository's name (`# lunar`), or what it publishes (`# minecraft-lib`,
+    `# Prometheus`), followed by one sentence on what it does.
   - Then its badges: downloads and Discord where they apply, then Unit tests, Verity and Coverage, read from the
     `badges` branch.
 - **`CONTRIBUTING.md`**: how to build and test, the commit style, and the AI policy (the `### AI` section, the same in
@@ -24,14 +25,14 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 | Building and testing, locally and in CI | Temurin 25 |
 | Everything else: Verity itself, the tools only our CI runs (fake servers, replays), and tests | Compiled for 25 |
 | Tests of the libraries, and of anything else the oldest games run outside a game test | Compiled for 8, and also run on a Java 8 JVM (Surefire's `jvm`), as minecraft-lib does |
-| minecraft-badlion | Temurin 21, the Java its client ships with |
+| badlion | Temurin 21, the Java its client ships with |
 | The game | Whatever runtime its launcher ships; Verity picks it |
 
 - Java 8 code uses no `var`, `List.of`, records or newer APIs; `--release 8` fails the build if it does.
-- minecraft-labyclient compiles with source and target 8 instead: `--release 8` hides the `java.lang.Record` LabyMod's
+- labyclient compiles with source and target 8 instead: `--release 8` hides the `java.lang.Record` LabyMod's
   records need. So check there that a Java class or method you use exists in Java 8.
 - The only exceptions are classes that only a newer Java loads, compiled on their own: jsonproxy's `java11` client,
-  minecraft-dawn-data's `replay-agent` and minecraft-labyclient-data's `redirect`.
+  dawn-data's `replay-agent` and labyclient-data's `redirect`.
 
 ## Build
 
@@ -66,7 +67,7 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
   - Patches and the loader start every supported Minecraft version in game with Verity
     (`prometheusreengineering/verity@v2`).
   - A daily scheduled run catches new versions and outside changes, in the repositories that test against something
-    others release: the patches, the loader, Verity and assetviewer. The libraries, minecraft-badlion and the website
+    others release: the patches, the loader, Verity and assetviewer. The libraries, badlion and the website
     have nothing that changes without a commit, so they have none.
   - A game that never ran counts as failed.
 - **Triggers:**
@@ -151,5 +152,9 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
   - Docs, notes and UI text are written for the person using the project.
   - Only verified claims.
   - No hype words or emoji.
-- **Names:** use the repository names as their READMEs write them: minecraft-lunar, prometheus-minecraft, Verity.
+- **Names:** use the repository names as their READMEs write them: lunar, minecraft-lib, Verity. "Prometheus" is
+  the loader and its patches; it only makes things for Minecraft, so never "Prometheus for Minecraft".
+- **Old repository names:** never create a repository called `prometheus-minecraft`, `minecraft-lib` or
+  `minecraft-<client>` (or `-data`). GitHub redirects those to the renamed ones, and installed loaders and patches rely
+  on it.
 - **Privacy:** no account names, tokens or personal details in clips, screenshots, logs or test data.

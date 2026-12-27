@@ -9,7 +9,7 @@ Every Prometheus Reengineering release uses this pattern. The notes live in the 
   the major, a new feature the minor, fixes alone the patch. What counts is what breaks for the people using the
   project, not how a commit is labelled.
 - The title is the repository's name as its README's heading writes it, then the version without the `v`:
-  `minecraft-lunar 2.1.0`, `prometheus-minecraft 2.1.0`, `Verity 1.3.0`. The release workflow sets it.
+  `lunar 2.1.0`, `Prometheus 2.1.0`, `Verity 1.3.0`. The release workflow sets it.
 
 ## Sections
 

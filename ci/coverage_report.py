@@ -5,8 +5,8 @@
                      [--json <file>] [--markdown <file>] [--annotations <file>] [--badge <file>]
 
 Each --run is one JaCoCo XML report (unit tests on Linux, on Windows, the games...), each made against the classes
-that run actually executed; a name given again adds its report to that run (game_coverage.py writes one per game). They're merged by source line, not by class: the jars minecraft-essential and
-minecraft-dawn ship relocate the libraries they shade, which changes the bytecode of our classes that use them, so the
+that run actually executed; a name given again adds its report to that run (game_coverage.py writes one per game). They're merged by source line, not by class: the jars essential and
+dawn ship relocate the libraries they shade, which changes the bytecode of our classes that use them, so the
 games' data can't be merged with the unit tests' as JaCoCo .exec files. A line counts as covered if any run covered
 it, and as a line at all if any run's report has it.
 
