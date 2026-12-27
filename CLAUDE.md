@@ -23,10 +23,6 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
     `skip`.
   - `release-check/action.yml`, the first step of every `release.yml`: asks the API whether the tag is a version and
     its commit is on the default branch. This repository's own release runs it from its checkout (`./release-check`).
-  - `ci/badges/render.js` draws badges as SVG with `badge-maker`, shields.io's own library (Node, versions pinned by the
-    lockfile, installed with `--ignore-scripts`). `report.yml` runs it for unit tests, games and coverage;
-    `.github/workflows/badges.yml` runs it every hour for what `ci/org_badges.py` asks GitHub (downloads, the data
-    repositories' Record and Build) and puts those on this repository's `badges` branch.
   - `.github/workflows/report.yml`, a reusable workflow (`workflow_call`) each repository calls from its
     `pr-report.yml` on `workflow_run`, with `secrets: inherit` for the org secret `DISCORD_CI_WEBHOOK`.
 
@@ -39,8 +35,6 @@ stay general. On top of that, it holds the org's rules and the CI every reposito
 - **A re-run keeps the first attempt's artifacts**, under the same names. `gh run download` unpacks both into one folder,
   so `report.yml` downloads with `download_artifacts.py`, which takes the newest of each name by its date (ids aren't in
   order). `actions/download-artifact` already does that.
-- **The badges' JSON stays next to the SVGs** on every `badges` branch: READMEs of older commits, and anything else
-  that reads the shields.io endpoints, still use it.
 - **`recording.py` is both ends of a recorded session**: the data repositories publish with it and the patches replay with
   it, so the snapshot's layout (flat, with a `manifest.json` holding `recordedAt` and `run`) is changed only here. On
   Windows it starts the replay through WMI, since the runner ends every process a step started when the step ends.

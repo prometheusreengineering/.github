@@ -8,13 +8,8 @@ two. Releases follow [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 - **`README.md`**:
   - The heading is the repository's name (`# minecraft-lunar`), followed by one sentence on what it does.
-  - Then its badges: downloads and Discord where they apply, then Unit tests, Verity and Coverage. Each is an SVG our
-    CI draws, never an image from shields.io, so they show while it's down:
-    - Unit tests, Verity and Coverage: `unit-tests.svg`, `games.svg` and `coverage.svg` on the repository's own
-      `badges` branch.
-    - Downloads, Discord, and a data repository's Record and Build: `<repository>/downloads.svg`, `discord.svg`,
-      `<repository>/record.svg` and `<repository>/build.svg` on this repository's `badges` branch. A new repository is
-      added to `ci/org_badges.py` first.
+  - Then its badges: downloads and Discord where they apply, then Unit tests, Verity and Coverage, read from the
+    `badges` branch.
 - **`CONTRIBUTING.md`**: how to build and test, the commit style, and the AI policy (the `### AI` section, the same in
   every repository).
 - **`CLAUDE.md`**: the project's layout and the non-obvious parts, for agents and people alike.

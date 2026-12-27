@@ -4,7 +4,7 @@
   pr_report.py checks --sha <sha> --details <url> [--coverage <dir>] [--baseline <coverage.json>] [--games <dir>]
   pr_report.py issue --workflow <name> --conclusion <conclusion> --details <url>
   pr_report.py status-badges --results <dir> --games-label <label> --out <dir>
-  pr_report.py badge --file <badge> [--branch badges] [--path coverage.json]
+  pr_report.py badge --file <badge.json> [--branch badges] [--path coverage.json]
   pr_report.py missing-games --junit <junit.xml> --games <game>[,<game>...] [--label <label>]
   pr_report.py discord --workflow <name> --conclusion <conclusion> --event <event> --branch <branch> --sha <sha>
                        --message <commit message> --details <url> [--run-id <id>] [--results <dir>]
@@ -25,7 +25,7 @@ status-badges writes two shields.io endpoints to <out>: unit-tests.json, from th
 <results>/unit-* (a test counts once, failed if it failed in any run), and games.json, labelled <label>, from the
 game runs under <results>/games-*, as the Games check counts them. A repository without games gets no games.json.
 
-badge writes <badge>, a shields.io endpoint or its SVG (badges/render.js), to <path> on <branch>, an orphan branch made on first use.
+badge writes <badge.json> (a shields.io endpoint) to <path> on <branch>, an orphan branch made on first use.
 
 missing-games adds a failing test suite to <junit.xml> (made if needed) for each of a game job's games that has none,
 named "<game> <label>" with a label: a game whose job failed before it ran (a failed download, a runner problem)
